@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>계산기 가게</title>
+<meta name="claude:search" content="계산기 사용법을 익히는 가게 놀이 학습게임. 물건 가격표와 손님이 낸 돈을 보고 화면 속 계산기 버튼을 눌러 거스름돈(뺄셈)이나 모두 얼마인지(덧셈)를 구하고, 돈통에서 지폐와 동전을 골라 손님에게 거스름돈을 건넨다. 줄무늬 차양이 있는 가게 그림과 큰 버튼의 계산기, 누를 버튼을 하나씩 알려주는 따라하기 모드와 음성 안내가 있다. 돈 계산, 시장 놀이, 거스름돈 계산 연습.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#cdeeff,#0f1722);--wall:light-dark(#fff,#1b2633);--ink:light-dark(#1d2230,#eef2f7);--soft:light-dark(#5b6577,#a9b4c4);--line:light-dark(#e1e7ef,#2d3a4a);--tray:light-dark(#eef4fa,#223040);--red:#e5483f;--stripe:light-dark(#fff,#f1e6dc);--wood:light-dark(#d39a5c,#8a5a30);--wood2:light-dark(#a8713a,#5e3c1e);--yel:#ffc83a;--pick:light-dark(#fff1ef,#33211f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip;height:100dvh;display:flex;flex-direction:column}
+body>section{flex:1;min-height:0}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:3px}
+[hidden]{display:none!important}
+.J{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:normal}
+
+.bar{display:flex;align-items:center;gap:10px;padding:8px max(16px,2vw);max-width:1400px;width:100%;margin:0 auto;flex:none}
+.bar h1{font:24px/1 'Jua',sans-serif;margin:0 auto 0 0}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--wall);color:var(--ink);font:17px 'Jua',sans-serif}
+
+.awn{height:clamp(22px,5vh,40px);flex:none;background:repeating-linear-gradient(90deg,var(--red) 0 48px,var(--stripe) 48px 96px);position:relative}
+.awn::after{content:'';position:absolute;left:0;right:0;top:100%;height:16px;background:radial-gradient(circle at 24px 0,var(--red) 23px,transparent 24px) 0 0/96px 16px,radial-gradient(circle at 72px 0,var(--stripe) 23px,transparent 24px) 0 0/96px 16px}
+
+/* start */
+#start,#end{padding:0 max(16px,2vw) 14px}
+.front{max-width:1400px;height:100%;margin:0 auto;background:var(--wall);border-radius:24px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.06);display:flex;flex-direction:column}
+.fin{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,44px);padding:clamp(14px,3vh,34px) clamp(16px,3vw,40px) clamp(10px,2vh,24px)}
+.lcol,.rcol{display:flex;flex-direction:column;gap:clamp(6px,1.6vh,18px);min-height:0}
+.sign{padding:0}
+.sign h2{font:clamp(30px,6vh,56px)/1.05 'Jua',sans-serif;margin:0}
+.sign p{margin:4px 0 0;color:var(--soft);font-size:17px}
+.endc .sign{text-align:center;margin:auto;padding:16px}
+.fin h3{font:clamp(17px,2.8vh,21px)/1.4 'Jua',sans-serif;margin:0 0 clamp(2px,.8vh,10px)}
+.modes{display:grid;gap:clamp(6px,1.4vh,12px)}
+.mode{text-align:left;border:3px solid var(--line);border-radius:18px;padding:clamp(6px,1.3vh,14px) 16px;background:var(--wall);color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
+.mode[aria-pressed=true]{border-color:var(--red);background:var(--pick)}
+.mode b{flex:1 1 auto;font:clamp(20px,3.4vh,25px) 'Jua',sans-serif;font-weight:normal;white-space:nowrap}
+.mode span{flex-basis:100%;color:var(--soft);font-size:14px}
+.mini{background:linear-gradient(#d6e5bd,#c2d4a4);color:#1f2a14;border-radius:10px;padding:6px 12px;font:clamp(17px,2.8vh,22px) 'Jua',sans-serif;text-align:right;box-shadow:inset 0 2px 4px rgba(0,0,0,.25);white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.pill{min-height:clamp(44px,7.5vh,56px);padding:4px 16px;border-radius:16px;border:2px solid var(--line);background:var(--wall);color:var(--ink);font:19px 'Jua',sans-serif;text-align:left}
+.pill small{display:block;font:13px 'Noto Sans KR',sans-serif;color:var(--soft)}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--wall);border-color:var(--ink)}
+.pill[aria-pressed=true] small{color:inherit;opacity:.8}
+.go{height:clamp(48px,9vh,70px);font:clamp(24px,4.4vh,30px) 'Jua',sans-serif;background:var(--red);color:#fff;border:0;border-radius:18px;box-shadow:0 5px 0 #a52a23}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #a52a23}
+
+/* play */
+.play{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(12px,2vw,24px);max-width:1400px;width:100%;margin:0 auto;padding:0 max(16px,2vw) 14px}
+.shop{background:var(--wall);border-radius:22px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.06);display:flex;flex-direction:column;min-height:0}
+.sin{flex:1;min-height:0;overflow:auto;padding:clamp(20px,4vh,30px) clamp(14px,2.4vw,26px) clamp(10px,2vh,18px);display:flex;flex-direction:column;gap:clamp(6px,1.6vh,14px)}
+.prog{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.prog b{font:20px 'Jua',sans-serif;font-weight:normal;color:var(--soft)}
+#dots{display:flex;gap:5px;flex-wrap:wrap}
+#dots i{width:22px;height:22px;background:var(--line);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+#dots i.cur{background:var(--soft)}#dots i.s2{background:var(--yel)}#dots i.s1{background:#f39a52}
+.qrow{display:flex;gap:12px;align-items:flex-start}
+.q{font:clamp(18px,3.8vh,30px)/1.35 'Jua',sans-serif;margin:0;flex:1}
+.say{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--wall);color:var(--ink);display:grid;place-items:center}
+.scene{flex:1 0 auto;display:flex;flex-wrap:wrap;gap:12px 26px;align-items:flex-end;justify-content:space-around;padding:4px 6px 0}
+.goods{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;align-items:flex-end}
+.good{display:grid;justify-items:center;gap:6px}
+.emo{font-size:clamp(36px,9vh,76px);line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12))}
+.tag{background:#fff3c4;color:#1d2230;font:20px 'Jua',sans-serif;padding:5px 12px 5px 24px;clip-path:polygon(13px 0,100% 0,100% 100%,13px 100%,0 50%);position:relative;white-space:nowrap}
+.tag::before{content:'';position:absolute;left:10px;top:50%;width:7px;height:7px;border-radius:50%;background:var(--wall);transform:translateY(-50%)}
+.tag b{font-size:28px;font-weight:normal}
+.nm{font-size:15px;color:var(--soft)}
+.pay{background:var(--tray);border-radius:18px;padding:10px 12px 12px;display:grid;gap:6px;justify-items:center}
+.pay>span{font:17px 'Jua',sans-serif;color:var(--soft)}
+.counter{flex:none;height:clamp(12px,2.6vh,22px);background:linear-gradient(var(--wood),var(--wood2));border-radius:6px;margin-top:-6px}
+.steps{flex:none;background:var(--tray);border-radius:16px;padding:8px 14px 10px}
+.steps>span{display:block;font:15px 'Jua',sans-serif;color:var(--soft);margin-bottom:4px}
+#steps{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-start}
+.grp{display:grid;justify-items:center;gap:2px}
+.ks{display:flex;gap:3px}
+.ch{min-width:28px;height:clamp(28px,5.4vh,40px);padding:0 5px;border-radius:8px;display:grid;place-items:center;font:clamp(17px,3.2vh,23px) 'Jua',sans-serif;background:var(--wall);border:2px solid var(--line);transition:transform .15s}
+.ch.o{background:#ffe9a8;color:#1d2230;border-color:#f1cc62}
+.ch.d{opacity:.38}
+.ch.n{border-color:var(--red);background:var(--yel);color:#1d2230;transform:translateY(-4px)}
+.grp small{font-size:13px;color:var(--soft);white-space:nowrap}
+.hint{align-self:flex-start;flex:none}
+
+/* money */
+.money{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.bill{width:124px;height:56px;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font:17px 'Jua',sans-serif;color:#1d2230;position:relative;box-shadow:0 2px 0 rgba(0,0,0,.18);border:2px solid rgba(0,0,0,.12);white-space:nowrap}
+.bill i{position:absolute;left:7px;top:50%;width:22px;height:22px;border-radius:50%;transform:translateY(-50%);background:rgba(255,255,255,.55);border:2px solid rgba(0,0,0,.12)}
+.b1000{background:#9cc6ec}.b5000{background:#f0b38f}.b10000{background:#a9d8a4}.b50000{background:#f4d77a}
+.coin{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:15px 'Jua',sans-serif;color:#30343c;background:radial-gradient(circle at 35% 30%,#fff,#cdd2da 60%,#9aa1ad);border:2px solid #8d94a0}
+.c100{width:42px;height:42px}.c50{width:38px;height:38px;font-size:13px}
+.c10{width:36px;height:36px;font-size:13px;background:radial-gradient(circle at 35% 30%,#ffe6c4,#d6a064 60%,#a56d34);border-color:#94602b}
+
+/* calculator */
+.calc{background:linear-gradient(160deg,#4a5162,#252a33);border-radius:28px;padding:clamp(8px,1.6vh,14px) 16px clamp(10px,2vh,16px);box-shadow:0 18px 30px rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.14);width:clamp(270px,min(38vw,62vh),400px);min-height:0;color:#dfe3ea;display:flex;flex-direction:column}
+.ctop{display:flex;justify-content:space-between;align-items:center;margin-bottom:clamp(4px,1vh,8px);font:14px 'Jua',sans-serif;color:#aeb5c2}
+.solar{display:flex;gap:2px;background:#15181d;padding:3px;border-radius:5px}
+.solar i{width:17px;height:15px;background:linear-gradient(#3e322c,#5e4a3f)}
+.lcd{background:linear-gradient(#d6e5bd,#c2d4a4);border-radius:12px;padding:8px 14px 6px;box-shadow:inset 0 3px 7px rgba(0,0,0,.4);color:#1f2a14;text-align:right}
+.tape{font:16px/1.3 'Jua',sans-serif;min-height:21px;opacity:.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;direction:rtl}
+.lrow{display:flex;align-items:baseline;gap:8px}
+#opind{font:26px 'Jua',sans-serif;width:22px;text-align:left}
+#num{flex:1;font:clamp(30px,6.4vh,46px)/1.15 'Jua',sans-serif;white-space:nowrap;overflow:hidden}
+.tip{min-height:clamp(36px,6.5vh,48px);margin:clamp(6px,1.2vh,10px) 0 0;background:#1a1e25;border-radius:12px;padding:4px 12px;font-size:15px;color:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px}
+.tip b{color:var(--yel);font:clamp(19px,3.4vh,24px)/1 'Jua',sans-serif;font-weight:normal}
+.tip span{color:#aeb5c2}
+.keys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(6px,1.3vh,10px);margin-top:clamp(8px,1.6vh,14px)}
+.key{min-height:0;border-radius:14px;border:0;font:clamp(20px,4.4vh,30px) 'Jua',sans-serif;background:linear-gradient(#fbfbfc,#dcdee4);box-shadow:0 4px 0 #8f929c;color:#22252c;touch-action:manipulation;transition:transform .05s}
+.key:active,.key.press{transform:translateY(3px);box-shadow:0 1px 0 #8f929c}
+.key.op{background:linear-gradient(#ffd866,#f4b625);box-shadow:0 4px 0 #a87510}
+.key.op:active,.key.op.press{box-shadow:0 1px 0 #a87510}
+.key.eq{grid-row:span 2;background:linear-gradient(#ffb35c,#f08a1c);box-shadow:0 4px 0 #a2560b}
+.key.fn{background:linear-gradient(#7b8496,#5d6577);color:#fff;box-shadow:0 4px 0 #353b47}
+.key.clr{color:#ffd0cb}
+.key.zero{grid-column:span 2}
+.key.next,.check.next,.mbtn.next,.go.next{outline:4px solid var(--yel);outline-offset:3px;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.check{flex:none;width:100%;margin-top:clamp(10px,2vh,16px);height:clamp(44px,8.5vh,62px);font:clamp(21px,3.8vh,27px) 'Jua',sans-serif;border-radius:16px;border:0;background:var(--red);color:#fff;box-shadow:0 4px 0 #a52a23}
+.check:active{transform:translateY(3px);box-shadow:0 1px 0 #a52a23}
+
+/* feedback */
+#fb{position:fixed;inset:0;background:rgba(10,15,25,.5);display:grid;place-items:center;padding:16px;z-index:10}
+.card{background:var(--wall);border-radius:26px;padding:26px 22px 22px;max-width:540px;width:100%;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.3);display:grid;gap:12px;max-height:calc(100vh - 32px);overflow:auto}
+.card h2{font:42px/1.1 'Jua',sans-serif;margin:0}
+.card.ok h2{color:var(--red);font-size:clamp(30px,6vh,42px)}
+.card.ok{gap:clamp(6px,1.4vh,12px)}
+.card.ok .bill{width:98px;height:46px;font-size:15px}.card.ok .bill i{width:18px;height:18px;left:6px}
+.card.ok .coin{width:36px;height:36px;font-size:13px}.card.ok .c10{width:32px;height:32px;font-size:12px}
+.card p{margin:0;font-size:18px}
+.card .eqn{font:28px 'Jua',sans-serif;background:linear-gradient(#d6e5bd,#c2d4a4);color:#1f2a14;border-radius:12px;padding:8px 12px}
+.card .row{justify-content:center}
+.card .go{height:60px;font-size:25px;padding:0 26px}
+.card .btn{min-height:60px;font-size:21px}
+.cf{position:fixed;top:-20px;width:10px;height:16px;z-index:11;pointer-events:none;animation:fall 1.7s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(600deg)}}
+/* 거스름돈 주기 */
+.card.give{max-width:920px;gap:clamp(6px,1.4vh,12px);padding:clamp(14px,3vh,24px) 20px}
+.card.give h2{font-size:clamp(26px,5vh,38px)}
+.card .need{color:var(--red);font-weight:normal;font-family:'Jua',sans-serif;font-size:1.2em}
+.tray{background:var(--tray);border-radius:18px;padding:8px 10px 10px;min-height:clamp(84px,17vh,140px);display:grid;gap:6px;align-content:start}
+.tray .tl{font:15px 'Jua',sans-serif;color:var(--soft)}
+.tray em{color:var(--soft);font-style:normal;padding:14px 0}
+.gsum{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 28px;font:clamp(19px,3.4vh,25px) 'Jua',sans-serif}
+.gsum b{font-weight:normal;color:var(--red)}
+.drawer{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;background:linear-gradient(var(--wood),var(--wood2));padding:clamp(8px,1.6vh,14px);border-radius:16px;box-shadow:inset 0 3px 8px rgba(0,0,0,.25)}
+.mbtn{border:0;background:none;padding:2px;border-radius:10px;touch-action:manipulation;transition:transform .08s}
+.mbtn:active{transform:scale(.94)}
+.drawer .bill{width:clamp(104px,12vw,134px);height:clamp(50px,8.5vh,64px);font-size:18px}
+.drawer .coin{width:58px;height:58px;font-size:17px}.drawer .c50{width:52px;height:52px}.drawer .c10{width:48px;height:48px}
+.gtip{min-height:28px;font-size:18px}
+.gtip b{color:var(--red);font-weight:normal;font-family:'Jua',sans-serif;font-size:1.15em}
+.gtip.bad{color:var(--red)}
+
+.endst{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:18px 0 8px}
+.endst i{width:40px;height:40px;background:var(--line);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.endst i.s2{background:var(--yel)}.endst i.s1{background:#f39a52}
+.endc .row{justify-content:center;margin:18px 0 10px}
+/* 세로로 든 휴대폰에서만 위아래로 쌓기 */
+@media (max-width:640px) and (orientation:portrait){
+  body{height:auto;min-height:100dvh}
+  .play,.fin{grid-template-columns:minmax(0,1fr)}
+  .calc{width:100%;max-width:400px;justify-self:center}
+  .keys{grid-auto-rows:58px}
+  .front{height:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cf{display:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>계산기 가게</h1>
+  <button class="btn" id="home" hidden>처음으로</button>
+  <button class="btn" id="snd" aria-pressed="true">소리 켜짐</button>
+</header>
+
+<section id="start">
+  <div class="front">
+    <div class="awn"></div>
+    <div class="fin">
+    <div class="lcol">
+      <div class="sign">
+        <h2>계산기 가게</h2>
+        <p>물건 값을 보고 계산기를 눌러 계산해요</p>
+      </div>
+      <div>
+        <h3>무엇을 연습할까요?</h3>
+        <div class="modes">
+          <button class="mode" data-s="mode" data-v="sub"><b>거스름돈 구하기</b><div class="mini">10000 − 3500 =</div><span>빼기로 계산하고 거스름돈을 골라 줘요</span></button>
+          <button class="mode" data-s="mode" data-v="add"><b>모두 얼마예요?</b><div class="mini">1500 + 2000 =</div><span>물건 값을 모두 더해요 (더하기)</span></button>
+          <button class="mode" data-s="mode" data-v="mix"><b>사고 거스름돈</b><div class="mini">10000 − 1500 − 2000 =</div><span>물건 두 개를 사고 거스름돈을 구해요</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="rcol">
+      <div>
+        <h3>단계</h3>
+        <div class="row">
+          <button class="pill" data-s="lv" data-v="1">1단계<small>천 원 단위 · 3,000원</small></button>
+          <button class="pill" data-s="lv" data-v="2">2단계<small>백 원 단위 · 2,500원</small></button>
+          <button class="pill" data-s="lv" data-v="3">3단계<small>십 원 단위 · 4,780원</small></button>
+        </div>
+      </div>
+      <div>
+        <h3>방법</h3>
+        <div class="row">
+          <button class="pill" data-s="guide" data-v="true">따라하기<small>누를 버튼을 하나씩 알려줘요</small></button>
+          <button class="pill" data-s="guide" data-v="false">혼자하기<small>스스로 누르고 확인해요</small></button>
+        </div>
+      </div>
+      <div class="row" style="gap:12px 28px">
+        <div>
+          <h3>문제 수</h3>
+          <div class="row">
+            <button class="pill" data-s="count" data-v="5">5문제</button>
+            <button class="pill" data-s="count" data-v="10">10문제</button>
+            <button class="pill" data-s="count" data-v="15">15문제</button>
+          </div>
+        </div>
+        <div>
+          <h3>누른 버튼 읽어주기</h3>
+          <div class="row">
+            <button class="pill" data-s="keyvoice" data-v="true">켜기</button>
+            <button class="pill" data-s="keyvoice" data-v="false">끄기</button>
+          </div>
+        </div>
+        <div>
+          <h3>거스름돈 직접 주기</h3>
+          <div class="row">
+            <button class="pill" data-s="give" data-v="true">켜기</button>
+            <button class="pill" data-s="give" data-v="false">끄기</button>
+          </div>
+        </div>
+      </div>
+      <button class="go" id="go" style="margin-top:auto">가게 문 열기</button>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section id="play" class="play" hidden>
+  <div class="shop">
+    <div class="awn"></div>
+    <div class="sin">
+      <div class="prog"><b id="qn">1 / 10</b><div id="dots"></div></div>
+      <div class="qrow">
+        <p class="q" id="qtext"></p>
+        <button class="say" id="say" aria-label="문제 다시 듣기" title="다시 듣기"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></svg></button>
+      </div>
+      <div class="scene">
+        <div class="goods" id="goods"></div>
+        <div class="pay" id="paybox"><span>손님이 낸 돈</span><div id="paid"></div></div>
+      </div>
+      <div class="counter"></div>
+      <div class="steps" id="stepsBox"><span>계산기 누르는 순서</span><div id="steps"></div></div>
+      <button class="btn hint" id="hint">누르는 순서 보기</button>
+    </div>
+  </div>
+
+  <div class="calc">
+    <div class="ctop"><span>CALC-10</span><div class="solar"><i></i><i></i><i></i><i></i></div></div>
+    <div class="lcd">
+      <div class="tape" id="tape"></div>
+      <div class="lrow"><span id="opind"></span><span id="num">0</span></div>
+    </div>
+    <div class="tip" id="tip"></div>
+    <div class="keys" id="keys">
+      <button class="key fn clr" data-k="C">C</button>
+      <button class="key fn" data-k="B" aria-label="하나 지우기">←</button>
+      <button class="key op" data-k="/">÷</button>
+      <button class="key op" data-k="*">×</button>
+      <button class="key" data-k="7">7</button>
+      <button class="key" data-k="8">8</button>
+      <button class="key" data-k="9">9</button>
+      <button class="key op" data-k="-">−</button>
+      <button class="key" data-k="4">4</button>
+      <button class="key" data-k="5">5</button>
+      <button class="key" data-k="6">6</button>
+      <button class="key op" data-k="+">+</button>
+      <button class="key" data-k="1">1</button>
+      <button class="key" data-k="2">2</button>
+      <button class="key" data-k="3">3</button>
+      <button class="key eq" data-k="=">=</button>
+      <button class="key zero" data-k="0">0</button>
+      <button class="key" data-k="00">00</button>
+    </div>
+    <button class="check" id="check">정답 확인</button>
+  </div>
+</section>
+
+<section id="end" hidden>
+  <div class="front endc">
+    <div class="awn"></div>
+    <div class="sign">
+      <h2 id="endT"></h2>
+      <div class="endst" id="endS"></div>
+      <p id="endP"></p>
+      <div class="row">
+        <button class="go" id="again" style="padding:0 30px">한 번 더 하기</button>
+        <button class="btn" id="tohome" style="min-height:70px;font-size:22px">처음 화면</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="fb" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ITEMS=[['🍎','사과'],['🥛','우유'],['🍞','빵'],['🍌','바나나'],['✏️','연필'],['📒','공책'],['🍪','과자'],['🧃','주스'],['🍦','아이스크림'],['🍙','삼각김밥'],['🧸','곰인형'],['🖍️','크레파스'],['🍫','초콜릿'],['🍜','라면'],['🥚','달걀'],['🍬','사탕'],['🎈','풍선'],['⚽','축구공'],['🍓','딸기'],['🧦','양말']];
+const LV={1:{step:1000,min:1000,max:4000,pays:[5000,10000]},2:{step:100,min:500,max:4900,pays:[1000,2000,3000,5000,10000]},3:{step:10,min:1000,max:9990,pays:[5000,10000,20000,50000]}};
+const SYM={'+':'+','-':'−','*':'×','/':'÷'};
+const READ={'0':'영','1':'일','2':'이','3':'삼','4':'사','5':'오','6':'육','7':'칠','8':'팔','9':'구','00':'영영','+':'더하기','-':'빼기','*':'곱하기','/':'나누기','=':'는','C':'지우기','B':'하나 지우기'};
+const DEN=[50000,10000,5000,1000,500,100,50,10];
+
+let S={mode:'sub',lv:1,guide:true,count:10,sound:true,keyvoice:false,give:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('calcshop.s')||'{}'))}catch(e){}
+let R=null, screen='start', C, tape='', gi=0, showSteps=false, G=null;
+
+const save=()=>{try{localStorage.setItem('calcshop.s',JSON.stringify(S))}catch(e){}};
+const rint=n=>Math.floor(Math.random()*n);
+const fmt=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:2});
+const has=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<=11171&&c%28!==0};
+const eul=w=>w+(has(w)?'을':'를');
+const P=()=>R.list[R.i];
+const guideOn=()=>R&&(S.guide||P().help);
+
+/* sound */
+let AC;
+function tone(f,t,d=0,type='sine',vol=.15){
+  if(!S.sound)return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+d;
+    o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+t);
+    o.connect(g).connect(AC.destination);o.start(s);o.stop(s+t+.02)}catch(e){}
+}
+const beep=()=>tone(880,.05,0,'square',.04);
+const ding=()=>{tone(523,.16);tone(659,.16,.12);tone(784,.35,.24)};
+const boop=()=>{tone(330,.12,0,'triangle');tone(262,.2,.1,'triangle')};
+function say(t){
+  if(!S.sound||!t||!window.speechSynthesis)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}
+}
+
+/* problems */
+const price=L=>L.min+L.step*rint((L.max-L.min)/L.step+1);
+function gen(mode,lv){
+  const L=LV[lv], n=mode==='sub'?1:(mode==='add'&&lv==3?3:2);
+  const items=[...ITEMS].sort(()=>Math.random()-.5).slice(0,n).map(([e,name])=>({e,name,p:price(L)}));
+  const total=items.reduce((s,x)=>s+x.p,0);
+  let pay=0,answer=total;
+  if(mode!=='add'){
+    let c=L.pays.filter(p=>p>total);
+    if(!c.length)c=[Math.ceil((total+1)/10000)*10000];
+    pay=c[rint(Math.min(2,c.length))];answer=pay-total;
+  }
+  const g=[],num=(v,l)=>g.push({l,k:[...String(v)]});
+  if(mode==='add')items.forEach((x,j)=>{if(j)g.push({l:'더하기',k:['+']});num(x.p,x.name+' 값')});
+  else{num(pay,'낸 돈');items.forEach(x=>{g.push({l:'빼기',k:['-']});num(x.p,x.name+' 값')})}
+  g.push({l:'답 보기',k:['=']});
+  return {mode,lv,items,total,pay,answer,tries:0,gtries:0,help:false,g,seq:g.flatMap(x=>x.k)};
+}
+function list(items){
+  const n=items.map(x=>x.name);
+  return n.length===1?eul(n[0]):n.length===2?n[0]+(has(n[0])?'과 ':'와 ')+eul(n[1]):n.slice(0,-1).join(', ')+', '+eul(n.at(-1));
+}
+function qText(p,f){
+  if(p.mode==='sub')return `손님이 ${list(p.items)} 사고 ${f(p.pay)}원을 냈어요. 거스름돈은 얼마일까요?`;
+  if(p.mode==='add')return `손님이 ${list(p.items)} 샀어요. 모두 얼마일까요?`;
+  return `손님이 ${list(p.items)} 사고 ${f(p.pay)}원을 냈어요. 거스름돈은 얼마일까요?`;
+}
+function voice(p){
+  const ps=p.items.map(x=>`${x.name}${has(x.name)?'은':'는'} ${x.p}원`).join(', ');
+  return qText(p,String).replace('손님이',`${ps}이에요. 손님이`);
+}
+function money(v){
+  let h='';
+  for(const d of DEN){let n=Math.floor(v/d);v-=n*d;while(n-->0)h+=d>=1000?`<span class="bill b${d}"><i></i>${fmt(d)}원</span>`:`<span class="coin c${d}">${d}</span>`}
+  return `<div class="money">${h}</div>`;
+}
+
+/* calculator */
+function clearCalc(){C={cur:'0',acc:null,op:null,fresh:true,done:false};tape='';draw()}
+const apply=(a,o,b)=>{const r=o==='+'?a+b:o==='-'?a-b:o==='*'?a*b:(b===0?NaN:a/b);return Math.round(r*100)/100};
+function digit(k){
+  if(C.done){tape='';C.done=false}
+  if(C.fresh){C.cur=k==='00'?'0':k;C.fresh=false;tape+=C.cur;return}
+  if(C.cur.replace('-','').length>=10)return;
+  if(C.cur==='0'){if(k==='00')return;C.cur=k;tape=tape.slice(0,-1)+k;return}
+  C.cur+=k;tape+=k;
+}
+function opr(k){
+  if(C.done){tape=C.cur;C.done=false}
+  if(tape==='')tape=C.cur;
+  if(C.op&&C.fresh){C.op=k;tape=tape.replace(/ \S+ $/,` ${SYM[k]} `);return}
+  if(C.op){C.acc=apply(C.acc,C.op,+C.cur);C.cur=String(C.acc)}else C.acc=+C.cur;
+  C.op=k;C.fresh=true;tape+=` ${SYM[k]} `;
+}
+function equals(){
+  if(!C.op){if(!C.done&&tape){tape+=' =';C.done=true;C.fresh=true}return}
+  if(C.fresh)tape+=C.cur;
+  const r=apply(C.acc,C.op,+C.cur);
+  tape+=' =';C.cur=String(r);C.acc=null;C.op=null;C.fresh=true;C.done=true;
+}
+function back(){
+  if(C.fresh||C.done)return;
+  tape=tape.slice(0,-1);
+  if(C.cur.length>1&&C.cur!=='-0')C.cur=C.cur.slice(0,-1);else{C.cur='0';C.fresh=true}
+}
+function draw(){
+  const n=isNaN(+C.cur)?'오류':fmt(C.cur);
+  $('#num').textContent=n;
+  $('#num').style.fontSize=n.length>11?'32px':n.length>9?'38px':'';
+  $('#tape').textContent='‎'+tape.replace(/\d+/g,m=>fmt(m));
+  $('#opind').textContent=C.op&&!C.done?SYM[C.op]:'';
+}
+
+function press(k){
+  if(!R||screen!=='play'||!$('#fb').hidden)return;
+  beep();if(S.keyvoice)say(READ[k]);
+  const b=$(`.key[data-k="${k}"]`);if(b){b.classList.add('press');setTimeout(()=>b.classList.remove('press'),110)}
+  if(k==='C'){clearCalc();gi=0;refresh();return}
+  if(guideOn()){
+    const p=P(),exp=p.seq[gi];
+    if(k===exp)gi++;
+    else if(k==='00'&&exp==='0'&&p.seq[gi+1]==='0')gi+=2;
+    else{nudge(b,exp);return}
+  }
+  if(/^\d+$/.test(k))digit(k);else if(k==='B')back();else if(k==='=')equals();else opr(k);
+  draw();refresh();
+}
+function nudge(b,exp){
+  if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+  boop();
+  $('#tip').innerHTML=exp?`앗! <b>${SYM[exp]||exp}</b> 버튼을 찾아 눌러요`:'다 눌렀어요! <b>정답 확인</b>을 눌러요';
+}
+
+/* render */
+function refresh(){renderSteps();paintKeys();tipNow()}
+function renderSteps(){
+  const p=P(),gd=guideOn();let idx=0;
+  $('#steps').innerHTML=p.g.map(gr=>`<div class="grp"><div class="ks">${gr.k.map(k=>{const c=gd?(idx<gi?'d':idx===gi?'n':''):'';idx++;return `<span class="ch ${c} ${/\d/.test(k)?'':'o'}">${SYM[k]||k}</span>`}).join('')}</div><small>${gr.l}</small></div>`).join('');
+  $('#stepsBox').hidden=!(gd||showSteps);
+  $('#hint').hidden=gd;
+  $('#hint').textContent=showSteps?'누르는 순서 숨기기':'누르는 순서 보기';
+}
+function paintKeys(){
+  $$('.next').forEach(e=>e.classList.remove('next'));
+  if(guideOn()){const exp=P().seq[gi];(exp?$(`.key[data-k="${exp}"]`):$('#check')).classList.add('next')}
+  else if(C.done)$('#check').classList.add('next');
+}
+function tipNow(){
+  const p=P(),t=$('#tip');
+  if(!guideOn()){t.innerHTML=C.done?'답이 나왔어요. <b>정답 확인</b>을 눌러요':C.op?'다음 숫자를 누르고 <b>=</b> 을 눌러요':'계산기로 계산해 보세요';return}
+  if(gi>=p.seq.length){t.innerHTML='잘했어요! <b>정답 확인</b>을 눌러요';return}
+  let i=0;
+  for(const g of p.g){
+    if(gi<i+g.k.length){const k=p.seq[gi];t.innerHTML=`지금 누를 버튼 <b>${SYM[k]||k}</b><span>· ${g.l}${g.k.length>1?' '+fmt(g.k.join('')):''}</span>`;return}
+    i+=g.k.length;
+  }
+}
+function dots(){$('#dots').innerHTML=R.list.map((_,j)=>`<i class="${R.res[j]===2?'s2':R.res[j]===1?'s1':j===R.i?'cur':''}"></i>`).join('')}
+
+function showProblem(speak=true){
+  const p=P();
+  G=null;clearCalc();gi=0;showSteps=p.tries>=2;
+  $('#qn').textContent=`${R.i+1} / ${R.list.length}`;
+  dots();
+  $('#qtext').textContent=qText(p,fmt);
+  $('#goods').innerHTML=p.items.map(x=>`<div class="good"><div class="emo">${x.e}</div><div class="tag"><b>${fmt(x.p)}</b>원</div><div class="nm">${x.name}</div></div>`).join('');
+  $('#paybox').hidden=p.mode==='add';
+  $('#paid').innerHTML=p.mode==='add'?'':money(p.pay);
+  refresh();
+  if(speak)say(voice(p));
+}
+
+function why(v,p){
+  const it=p.items.map(x=>x.p);
+  if(p.mode==='add'){
+    if(it.length===2&&v===Math.abs(it[0]-it[1]))return '빼기(−)를 눌렀어요. 모두 얼마인지는 더하기(+)로 구해요.';
+    if(it.includes(v))return '물건 값 하나만 나왔어요. + 를 누르고 다음 값을 눌러요.';
+  }else{
+    if(v===p.pay+p.total)return '더하기(+)를 눌렀어요. 거스름돈은 빼기(−)로 구해요.';
+    if(v===-p.answer)return '물건 값을 먼저 눌렀어요. 낸 돈을 먼저 누르고 빼요.';
+    if(v===p.total&&p.mode==='mix')return '물건 값을 모두 더했어요! 이제 낸 돈에서 빼 볼까요?';
+    if(p.mode==='mix'&&v===p.pay-it[0])return '물건 하나만 뺐어요. 남은 물건 값도 빼 볼까요?';
+    if(v===p.pay||it.includes(v))return '= 버튼까지 눌렀나요? 순서를 다시 확인해요.';
+  }
+  return '숫자를 하나씩 천천히 확인하며 다시 눌러 볼까요?';
+}
+function check(){
+  if(!R||!$('#fb').hidden)return;
+  const p=P(),v=+C.cur;
+  if(!tape){boop();$('#tip').innerHTML='먼저 계산기 버튼을 눌러요';return}
+  if(C.op&&!C.done){boop();$('#tip').innerHTML='<b>=</b> 버튼을 눌러야 답이 나와요';$('.key[data-k="="]').classList.add('next');return}
+  if(v===p.answer){
+    if(p.mode!=='add'&&S.give){tone(660,.12);tone(880,.2,.1);openGive()}
+    else{R.res[R.i]=p.tries?1:2;ding();confetti();feedback(true,v)}
+  }
+  else{p.tries++;boop();if(p.tries>=2)showSteps=true;feedback(false,v)}
+}
+function eqn(p){
+  const n=p.items.map(x=>fmt(x.p));
+  return p.mode==='add'?`${n.join(' + ')} = ${fmt(p.answer)}`:`${fmt(p.pay)} − ${n.join(' − ')} = ${fmt(p.answer)}`;
+}
+function feedback(ok,v){
+  const p=P(),fb=$('#fb'),last=R.i>=R.list.length-1;
+  if(ok){
+    const sub=p.mode!=='add';
+    fb.innerHTML=`<div class="card ok" role="dialog" aria-live="polite"><h2>딩동댕! 맞았어요</h2><div class="eqn">${eqn(p)}</div><p>${sub?`거스름돈 <b>${fmt(p.answer)}원</b>을 드려요`:`모두 <b>${fmt(p.answer)}원</b>이에요`}</p>${sub?gaveHtml(p):''}<div class="row"><button class="go" data-a="next">${last?'결과 보기':'다음 손님'}</button></div></div>`;
+    say(sub?(G?`잘했어요! 거스름돈 ${p.answer}원을 손님에게 주었어요.`:`맞았어요! 거스름돈은 ${p.answer}원이에요.`):`맞았어요! 모두 ${p.answer}원이에요.`);
+  }else{
+    const msg=why(v,p);
+    fb.innerHTML=`<div class="card" role="dialog" aria-live="polite"><h2>다시 해 볼까요?</h2><p>${msg}</p><p style="color:var(--soft)">계산기에 나온 답: ${fmt(v)}</p><div class="row"><button class="go" data-a="retry">다시 하기</button>${guideOn()?'':'<button class="btn" data-a="help">따라하기로 도와줘요</button>'}</div></div>`;
+    say('다시 해 볼까요? '+msg.replace(/[+−=]/g,''));
+  }
+  fb.hidden=false;
+  fb.querySelector('.go').focus();
+}
+function closeFb(){$('#fb').hidden=true;$('#fb').innerHTML=''}
+$('#fb').addEventListener('click',e=>{
+  const t=e.target.closest('[data-add],[data-rm],[data-g]');
+  if(t&&G){if('add' in t.dataset)addMoney(+t.dataset.add);else if('rm' in t.dataset)rmMoney(+t.dataset.rm);else gAct(t.dataset.g);return}
+  const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+  closeFb();
+  if(a==='next'){R.i++;if(R.i>=R.list.length)end();else showProblem()}
+  else{if(a==='help')P().help=true;clearCalc();gi=0;showSteps=showSteps||P().tries>=2;refresh()}
+});
+
+/* 거스름돈 직접 주기 */
+const DRAW={1:[10000,5000,1000],2:[10000,5000,1000,500,100],3:[10000,5000,1000,500,100,50,10]};
+const piece=d=>d>=1000?`<span class="bill b${d}"><i></i>${fmt(d)}원</span>`:`<span class="coin c${d}">${d}</span>`;
+const mBtn=(d,attr,cls='')=>`<button class="mbtn ${cls}" ${attr} aria-label="${fmt(d)}원">${piece(d)}</button>`;
+const drawOf=()=>DRAW[P().lv]||DRAW[3];
+const gSum=()=>G.given.reduce((s,d)=>s+d,0);
+const nextPick=()=>{const r=P().answer-gSum();return drawOf().find(d=>d<=r)};
+function bestCount(v,ds){let n=0;for(const d of ds){n+=Math.floor(v/d);v%=d}return n}
+function openGive(){
+  G={given:[],msg:'',bad:false};renderGive();$('#fb').hidden=false;
+  say(`맞았어요! 이제 거스름돈 ${P().answer}원을 손님에게 줘요.`);
+}
+function renderGive(){
+  const p=P(),sum=gSum(),gd=guideOn(),nx=gd&&sum<p.answer?nextPick():null;
+  const tip=G.msg||(gd?(sum<p.answer?`<b>${fmt(nx)}원</b>을 눌러 담아요`:'다 담았어요! <b>손님에게 주기</b>를 눌러요'):'돈통에서 돈을 눌러 담고, 다 담으면 <b>손님에게 주기</b>를 눌러요');
+  const tray=G.given.map((d,i)=>[d,i]).sort((x,y)=>y[0]-x[0]).map(([d,i])=>mBtn(d,`data-rm="${i}"`)).join('');
+  $('#fb').innerHTML=`<div class="card give" role="dialog" aria-label="거스름돈 주기">
+    <h2>거스름돈을 주세요</h2>
+    <p>계산기 답이 맞았어요! 손님에게 <b class="need">${fmt(p.answer)}원</b>을 돌려줘요</p>
+    <div class="tray"><span class="tl">손님에게 줄 돈 · 누르면 빠져요</span><div class="money">${tray||'<em>아래 돈통에서 돈을 눌러 담아요</em>'}</div></div>
+    <div class="gsum"><span>담은 돈 <b>${fmt(sum)}</b>원</span>${gd?`<span>남은 돈 <b>${fmt(Math.max(p.answer-sum,0))}</b>원</span>`:''}</div>
+    <div class="drawer">${drawOf().map(d=>mBtn(d,`data-add="${d}"`,d===nx?'next':'')).join('')}</div>
+    <div class="gtip ${G.bad?'bad':''}">${tip}</div>
+    <div class="row"><button class="btn" data-g="undo">하나 빼기</button><button class="btn" data-g="clear">모두 빼기</button><button class="go ${gd&&sum===p.answer?'next':''}" data-g="give" style="padding:0 26px">손님에게 주기</button></div>
+  </div>`;
+}
+function addMoney(d){
+  const r=P().answer-gSum();
+  if(guideOn()&&d>r){boop();G.bad=true;G.msg=r>0?`앗, 너무 많아요! <b>${fmt(nextPick())}원</b>을 골라요`:'다 담았어요! <b>손님에게 주기</b>를 눌러요';return renderGive()}
+  if(G.given.length>=40)return;
+  beep();if(S.keyvoice)say(`${d}원`);
+  G.given.push(d);G.msg='';G.bad=false;renderGive();
+}
+function rmMoney(i){beep();G.given.splice(i,1);G.msg='';G.bad=false;renderGive()}
+function gAct(a){
+  if(a==='give')return give();
+  if(a==='undo')G.given.pop();else G.given=[];
+  beep();G.msg='';G.bad=false;renderGive();
+}
+function give(){
+  const p=P(),sum=gSum();
+  if(!G.given.length){boop();G.bad=true;G.msg='먼저 돈통에서 돈을 골라 담아요';return renderGive()}
+  if(sum===p.answer){R.res[R.i]=(p.tries||p.gtries)?1:2;ding();confetti();feedback(true,p.answer);return}
+  p.gtries++;boop();G.bad=true;
+  G.msg=sum<p.answer?`<b>${fmt(p.answer-sum)}원</b>이 모자라요. 돈을 더 담아요`:`<b>${fmt(sum-p.answer)}원</b>을 더 많이 담았어요. 담은 돈을 눌러 빼요`;
+  say(G.msg.replace(/<\/?b>|,/g,''));renderGive();
+}
+function gaveHtml(p){
+  if(!G)return money(p.answer);
+  const best=bestCount(p.answer,DRAW[p.lv]||DRAW[3]),g=[...G.given].sort((a,b)=>b-a);
+  return `<p style="color:var(--soft)">손님에게 준 돈</p><div class="money">${g.map(piece).join('')}</div>`+
+    (g.length>best?`<p>더 적게 줄 수도 있어요. 이렇게 ${best}개로 줄 수 있어요</p>${money(p.answer)}`:'<p>가장 적은 개수로 잘 주었어요!</p>');
+}
+
+function confetti(){
+  const cs=['#e5483f','#ffc83a','#2f7de1','#4cbf7a','#f39a52'];
+  for(let i=0;i<34;i++){
+    const s=document.createElement('i');s.className='cf';
+    s.style.left=Math.random()*100+'vw';s.style.background=cs[i%cs.length];s.style.animationDelay=Math.random()*.4+'s';
+    document.body.appendChild(s);setTimeout(()=>s.remove(),2300);
+  }
+}
+
+/* screens */
+function go(sc){
+  screen=sc;
+  for(const id of['start','play','end'])$('#'+id).hidden=id!==sc;
+  $('#home').hidden=sc==='start';
+  window.scrollTo(0,0);
+}
+function begin(){
+  R={list:Array.from({length:S.count},()=>gen(S.mode,S.lv)),i:0,res:[]};
+  go('play');showProblem();
+}
+function end(){
+  const n=R.list.length,two=R.res.filter(x=>x===2).length,ok=R.res.filter(Boolean).length;
+  go('end');
+  $('#endT').textContent=ok===n?(two===n?'최고의 계산기 사장님!':'모두 해냈어요!'):'수고했어요!';
+  $('#endS').innerHTML=R.list.map((_,j)=>`<i class="s${R.res[j]||0}"></i>`).join('');
+  $('#endP').textContent=`${n}명의 손님 중 ${two}명은 한 번에, ${ok-two}명은 다시 해서 맞혔어요.`;
+  ding();say($('#endT').textContent);
+}
+function paintOpts(){
+  $$('#start [data-s]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.s])===b.dataset.v));
+  $('#snd').textContent=S.sound?'소리 켜짐':'소리 꺼짐';$('#snd').setAttribute('aria-pressed',S.sound);
+}
+$('#start').addEventListener('click',e=>{
+  const b=e.target.closest('[data-s]');if(!b)return;
+  const v=b.dataset.v;S[b.dataset.s]=v==='true'?true:v==='false'?false:isNaN(v)?v:+v;
+  save();paintOpts();beep();
+});
+$('#go').onclick=begin;
+$('#again').onclick=begin;
+$('#tohome').onclick=$('#home').onclick=()=>{closeFb();try{speechSynthesis.cancel()}catch(e){}go('start')};
+$('#snd').onclick=()=>{S.sound=!S.sound;if(!S.sound)try{speechSynthesis.cancel()}catch(e){}save();paintOpts()};
+$('#say').onclick=()=>say(voice(P()));
+$('#hint').onclick=()=>{showSteps=!showSteps;renderSteps()};
+$('#check').onclick=check;
+$('#keys').addEventListener('click',e=>{const b=e.target.closest('.key');if(b)press(b.dataset.k)});
+document.addEventListener('keydown',e=>{
+  if(screen!=='play'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!$('#fb').hidden){if(e.key==='Enter'){e.preventDefault();$('#fb .go')?.click()}return}
+  const m={Enter:'=','=':'=',Backspace:'B',Escape:'C',Delete:'C',c:'C',x:'*'}[e.key]||(/^[0-9+\-*/]$/.test(e.key)?e.key:null);
+  if(!m)return;
+  e.preventDefault();
+  if(e.key==='Enter'&&guideOn()&&gi>=P().seq.length)return check();
+  press(m);
+});
+
+function boot(d){
+  if(d&&d.S)Object.assign(S,d.S);
+  paintOpts();
+  if(d&&d.R&&d.screen==='play'){R=d.R;go('play');showProblem(false)}
+  else go('start');
+}
+window.claude?.hot?.snapshot?.(()=>({S,R,screen}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
